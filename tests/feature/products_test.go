@@ -15,7 +15,7 @@ import (
 )
 
 func TestListingProducts(t *testing.T) {
-	client := tests.New(t)
+	client := signedIn(t, tests.New(t))
 	products := client.CreateMany(3, factories.Product)
 
 	client.GetJSON("/api/products").
@@ -26,13 +26,13 @@ func TestListingProducts(t *testing.T) {
 }
 
 func TestListingProductsWhenThereAreNone(t *testing.T) {
-	client := tests.New(t)
+	client := signedIn(t, tests.New(t))
 
 	client.GetJSON("/api/products").AssertOK().AssertJSONCount("", 0)
 }
 
 func TestCreatingAProduct(t *testing.T) {
-	client := tests.New(t)
+	client := signedIn(t, tests.New(t))
 
 	client.PostJSON("/api/products", map[string]any{
 		"name":        "Mechanical Keyboard",
@@ -51,7 +51,7 @@ func TestCreatingAProduct(t *testing.T) {
 }
 
 func TestCreatingAProductWithoutADescription(t *testing.T) {
-	client := tests.New(t)
+	client := signedIn(t, tests.New(t))
 
 	client.PostJSON("/api/products", map[string]any{"name": "Mousepad", "price": "0.00"}).
 		AssertCreated().
@@ -75,7 +75,7 @@ func TestCreatingAProductValidatesInput(t *testing.T) {
 
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			client := tests.New(t)
+			client := signedIn(t, tests.New(t))
 
 			client.PostJSON("/api/products", c.body).
 				AssertUnprocessable().
@@ -87,7 +87,7 @@ func TestCreatingAProductValidatesInput(t *testing.T) {
 }
 
 func TestShowingAProduct(t *testing.T) {
-	client := tests.New(t)
+	client := signedIn(t, tests.New(t))
 	product := client.Create(factories.Product)
 
 	client.GetJSON(client.Route("products.show", "product", product.ID)).
@@ -97,7 +97,7 @@ func TestShowingAProduct(t *testing.T) {
 }
 
 func TestUpdatingOneFieldLeavesTheRestAlone(t *testing.T) {
-	client := tests.New(t)
+	client := signedIn(t, tests.New(t))
 	product := client.Create(factories.Product)
 
 	client.PatchJSON(path(product.ID), map[string]any{"price": "7.50"}).
@@ -115,7 +115,7 @@ func TestUpdatingOneFieldLeavesTheRestAlone(t *testing.T) {
 }
 
 func TestUpdatingEveryField(t *testing.T) {
-	client := tests.New(t)
+	client := signedIn(t, tests.New(t))
 	product := client.Create(factories.Product)
 
 	client.PutJSON(path(product.ID), map[string]any{
@@ -137,7 +137,7 @@ func TestUpdatingEveryField(t *testing.T) {
 }
 
 func TestUpdatingAProductValidatesInput(t *testing.T) {
-	client := tests.New(t)
+	client := signedIn(t, tests.New(t))
 	product := client.Create(factories.Product)
 
 	client.PatchJSON(path(product.ID), map[string]any{"price": "-5.00"}).
@@ -150,7 +150,7 @@ func TestUpdatingAProductValidatesInput(t *testing.T) {
 }
 
 func TestDeletingAProduct(t *testing.T) {
-	client := tests.New(t)
+	client := signedIn(t, tests.New(t))
 	product := client.Create(factories.Product)
 
 	client.DeleteJSON(path(product.ID)).AssertNoContent()
@@ -159,7 +159,7 @@ func TestDeletingAProduct(t *testing.T) {
 }
 
 func TestMissingProductsAreNotFound(t *testing.T) {
-	client := tests.New(t)
+	client := signedIn(t, tests.New(t))
 
 	client.GetJSON("/api/products/999999").AssertNotFound()
 	client.GetJSON("/api/products/not-a-number").AssertNotFound()
